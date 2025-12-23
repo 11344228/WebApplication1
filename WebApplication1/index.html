@@ -1,0 +1,116 @@
+﻿<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>我的留言板</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: 20px auto;
+            background: #f4f4f4;
+        }
+
+        .post-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .msg-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 5px solid #007bff;
+        }
+
+        .msg-header {
+            font-size: 0.8em;
+            color: #666;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .msg-title {
+            font-weight: bold;
+            margin: 5px 0;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px;
+            margin: 5px 0;
+            box-sizing: border-box;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="post-box">
+        <h3>發表留言</h3>
+        <input type="text" id="userid" placeholder="您的名稱">
+        <input type="text" id="subject" placeholder="主題">
+        <textarea id="content" rows="3" placeholder="留言內容..."></textarea>
+        <button onclick="sendMsg()">送出留言</button>
+    </div>
+
+    <div id="board">
+    </div>
+
+    <script>
+        const API_BASE = "https://localhost:7202";
+
+        // 載入所有留言
+        async function loadMessages() {
+            const res = await fetch(`${API_BASE}/GetMessages`);
+            const data = await res.json();
+            const board = document.getElementById('board');
+            board.innerHTML = data.map(m => `
+                <div class="msg-card">
+                    <div class="msg-header">
+                        <span>發言者：${m.userid}</span>
+                        <span>${new Date(m.p_Date).toLocaleString()}</span>
+                    </div>
+                    <div class="msg-title">${m.subject}</div>
+                    <div>${m.mainContent}</div>
+                </div>
+            `).join('');
+        }
+
+        // 發送新留言
+        async function sendMsg() {
+            const payload = {
+                Userid: document.getElementById('userid').value,
+                Subject: document.getElementById('subject').value,
+                MainContent: document.getElementById('content').value
+            };
+
+            await fetch(`${API_BASE}/PostMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            // 清空並重新整理
+            document.getElementById('content').value = '';
+            loadMessages();
+        }
+
+        // 初始載入
+        loadMessages();
+    </script>
+</body>
+</html>
