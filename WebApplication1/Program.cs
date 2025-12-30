@@ -20,12 +20,13 @@ builder.Services.AddCors(options =>
         });
 });
 
+builder.Services.AddControllers();
+// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
-// 3. 設定 HTTP 請求管道
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

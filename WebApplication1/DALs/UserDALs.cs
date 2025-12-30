@@ -16,6 +16,7 @@ namespace WebApplication1.DALs
             using (OleDbConnection conn = new OleDbConnection(_connStr))
             {
                 conn.Open();
+                //string SqlStr = "select * from [Users] where [Name]=@uid and [Password]=@password";
                 string SqlStr = "select * from [Users] where [Name]=? and [Password]=?";
                 OleDbCommand cmd = new OleDbCommand(SqlStr, conn);
                 cmd.Parameters.Add(new OleDbParameter("Name", uid));
